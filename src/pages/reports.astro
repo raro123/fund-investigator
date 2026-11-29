@@ -1,6 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Hero from '../components/ui/Hero.astro';
+import Section from '../components/ui/Section.astro';
+import SectionHeading from '../components/ui/SectionHeading.astro';
 import ReportCard from '../components/ReportCard.astro';
 import Button from '../components/ui/Button.astro';
 import { SUBSCRIBE_PAGE } from '../lib/substack';
@@ -8,16 +10,25 @@ import { getCollection } from 'astro:content';
 import { categoryLabels } from '../lib/report-categories';
 import { responsive } from '../lib/responsive';
 import { reportsIndexSchemaGraph } from '../lib/schema';
+import { BOOKING_URL } from '../lib/distributor';
+import { whatsappUrl } from '../lib/whatsapp';
 
 const allReports = await getCollection('reports');
 const sortedReports = allReports
-  .filter(report => !report.id.startsWith('_') && report.data.status !== 'archived')
-  .sort((a, b) => new Date(b.data.date).valueOf() - new Date(a.data.date).valueOf());
+  .filter(report => !report.id.startsWith('_'))
+  .sort((a, b) => {
+    const aRank = a.data.featured ?? Number.MAX_SAFE_INTEGER;
+    const bRank = b.data.featured ?? Number.MAX_SAFE_INTEGER;
+    if (aRank !== bRank) return aRank - bRank;
+    return new Date(b.data.date).valueOf() - new Date(a.data.date).valueOf();
+  });
+
+const hasFeaturedLead = sortedReports.length >= 2 && sortedReports[0]?.data.featured === 1;
 
 // Only surface categories that actually have reports (no dead pills)
 const presentCategories = new Set(sortedReports.map(report => report.data.category));
 const filterTabs = [
-  { label: 'All Files', value: 'all' },
+  { label: 'All', value: 'all' },
   ...Object.entries(categoryLabels)
     .filter(([value]) => presentCategories.has(value))
     .map(([value, label]) => ({ label, value })),
@@ -26,8 +37,8 @@ const filterTabs = [
 // Hide the filter strip until there's more than one real category to choose between
 const showFilters = presentCategories.size > 1;
 
-const pageTitle = 'Mutual Fund Research and Guides';
-const pageDescription = 'Guides for Indian investors on how to check a mutual fund and compare fund categories, using benchmarks, risk metrics and returns data.';
+const pageTitle = 'Mutual Fund Guides & Case Studies';
+const pageDescription = 'Real-number case studies, data-backed analysis and plain-English guides for Indian investors on mutual funds, portfolios, SIFs and investing decisions.';
 const graph = reportsIndexSchemaGraph(
   pageTitle,
   pageDescription,
@@ -44,10 +55,10 @@ const graph = reportsIndexSchemaGraph(
     <!-- Title block: centered -->
     <div class="text-center mb-10 md:mb-12">
       <h1 class:list={[responsive.h2Large, 'font-bold text-fi-ink-inv mb-6 break-words']}>
-        Investigation Reports
+        Guides &amp; Case Studies
       </h1>
-      <p class="text-body-md text-fi-muted-inv leading-relaxed max-w-2xl mx-auto">
-        Fact-based analysis of mutual funds and investment categories. Evidence before opinion. No marketing fluff, just the raw data and our verdict.
+      <p class="text-body-md text-fi-muted-inv leading-relaxed max-w-2xl mx-auto text-balance">
+        Real-number case studies and plain-English guides for Indian investors making decisions on their mutual funds, portfolios and SIFs.
       </p>
     </div>
 
@@ -57,7 +68,7 @@ const graph = reportsIndexSchemaGraph(
         <div
           class="flex gap-2 overflow-x-auto scrollbar-hide pb-1 pr-10"
           role="group"
-          aria-label="Filter reports by category"
+          aria-label="Filter articles by category"
         >
           {filterTabs.map((tab, i) => (
             <button
@@ -80,31 +91,34 @@ const graph = reportsIndexSchemaGraph(
       </div>
     )}
 
-    {/* With no current report (for example, all archived), the subscription is the page's one action. */}
+    {/* With no current report, subscription is the page's one action. */}
     {sortedReports.length > 0 ? (
       <>
         <!-- Card grid -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-6" id="reports-grid">
-          {sortedReports.map((report) => (
-            <div
-              class="report-item"
-              data-category={report.data.category}
-            >
-              <ReportCard report={report} href={`/reports/${report.slug}/`} />
-            </div>
-          ))}
+          {sortedReports.map((report, index) => {
+            const isLead = hasFeaturedLead && index === 0;
+            return (
+              <div
+                class:list={['report-item', isLead && 'sm:col-span-2']}
+                data-category={report.data.category}
+              >
+                <ReportCard report={report} href={`/reports/${report.slug}/`} featured={isLead} />
+              </div>
+            );
+          })}
         </div>
 
         <!-- Empty state -->
         <div id="empty-state" class="hidden py-16 text-center">
-          <p class="text-heading-sm font-semibold text-fi-ink-inv mb-2">No investigations in this category yet.</p>
+          <p class="text-heading-sm font-semibold text-fi-ink-inv mb-2">No articles in this category yet.</p>
           <p class="text-body-md text-fi-muted-inv">Check back soon — more are in progress.</p>
         </div>
       </>
     ) : (
       <div class="py-8 text-center">
-        <p class="text-heading-sm font-semibold text-fi-ink-inv mb-2">New investigations are on the way.</p>
-        <p class="text-body-md text-fi-muted-inv mb-8">Subscribers get every new investigation by email.</p>
+        <p class="text-heading-sm font-semibold text-fi-ink-inv mb-2">New guides are on the way.</p>
+        <p class="text-body-md text-fi-muted-inv mb-8">Subscribers get every new guide by email.</p>
         <Button
           href={SUBSCRIBE_PAGE}
           icon="arrow-right"
@@ -117,7 +131,52 @@ const graph = reportsIndexSchemaGraph(
 
   </Hero>
 
-  {/* No Deepdive promotion until the tool's outputs are cleared (COM-022, 2026-10-19). */}
+  {sortedReports.length > 0 && (
+    <Section background="light" spacing="md" maxWidth="xl">
+      <SectionHeading
+        title="Want us to look at your own funds?"
+        lead="Send us a WhatsApp message about your portfolio, or get new guides by email."
+      />
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-4 w-full max-w-80 sm:max-w-none mx-auto">
+        <Button
+          href={whatsappUrl('reports_index')}
+          target="_blank"
+          rel="noopener noreferrer"
+          icon="whatsapp"
+          track={{ event: 'conversation_request', placement: 'reports_index', channel: 'whatsapp' }}
+          class="w-full sm:w-auto min-w-0"
+        >
+          WhatsApp us
+        </Button>
+        <Button
+          variant="secondary"
+          surface="light"
+          href={BOOKING_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          icon="external"
+          track={{ event: 'review_booking_click', placement: 'reports_index' }}
+          class="w-full sm:w-auto min-w-0"
+        >
+          Book a call
+        </Button>
+      </div>
+      <p class="mt-4 text-center text-body-sm text-fi-muted">
+        30-minute introductory call · No charge · No obligation
+      </p>
+      <div class="mt-4 text-center">
+        <Button
+          variant="tertiary"
+          surface="light"
+          href={SUBSCRIBE_PAGE}
+          icon="arrow-right"
+          track={{ event: 'subscribe_click', placement: 'reports_index' }}
+        >
+          Subscribe for new guides
+        </Button>
+      </div>
+    </Section>
+  )}
 
 </Layout>
 

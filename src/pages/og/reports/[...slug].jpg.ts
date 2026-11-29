@@ -1,6 +1,6 @@
 import { getCollection } from 'astro:content';
-import { formatDate } from '../../../lib/format';
-import { renderOgCard } from '../../../lib/og-card';
+import { OG_PAGE_FOOTER, renderOgCard } from '../../../lib/og-card';
+import { reportCategoryLabel, reportFormatLabel } from '../../../lib/report-categories';
 
 export async function getStaticPaths() {
   const reports = await getCollection('reports');
@@ -14,11 +14,13 @@ export async function getStaticPaths() {
 }
 
 export async function GET({ props }) {
-  const { title, category, date } = props.report.data;
+  const { title, category, format = 'guide' } = props.report.data;
+  const eyebrow = `${reportFormatLabel(format)} / ${reportCategoryLabel(category)}`;
+
   return renderOgCard({
-    eyebrow: category,
+    eyebrow,
     title,
-    footerLeft: 'Benchmark-led fund research.',
-    footerRight: formatDate(date, 'month'),
+    titleFont: 'serif',
+    ...OG_PAGE_FOOTER,
   });
 }

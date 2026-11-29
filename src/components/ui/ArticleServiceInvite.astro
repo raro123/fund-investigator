@@ -2,72 +2,83 @@
 /**
  * ArticleServiceInvite Component
  *
- * The one invite in a "teach, then invite" article, after the article and above
- * its notes (content guidelines in fund_distribution_business; article template,
- * backlog T-37). The heading and line come from the report's `serviceInvite`
- * frontmatter so they follow the article's topic. The call line is fixed here, the same on every
- * article: change it only with the owner's yes. Booking is the gold action;
- * WhatsApp and the subscription support it. Never used on a report that names
- * a scheme.
- *
- * @example
- * <ArticleServiceInvite heading="See where each of your funds stands" line="In a portfolio review, …" report="same-category-different-returns" campaign="c01" />
+ * The one invite at the end of a guide or case study, placed above its notes.
+ * WhatsApp is the primary (gold) action with topic-specific prefilled text;
+ * "Book a call" is secondary; optional service page link and Subscribe sit
+ * below as tertiary links.
  */
 import Button from './Button.astro';
 import { BOOKING_URL } from '../../lib/distributor';
 import { SUBSCRIBE_PAGE } from '../../lib/substack';
-import { whatsappUrl } from '../../lib/whatsapp';
+import { whatsappCustomUrl, whatsappUrl } from '../../lib/whatsapp';
 
 interface Props {
   heading: string;
   line: string;
   /** Report slug: sent with every click event as `report`. */
   report: string;
+  /** Optional article-specific prefilled WhatsApp message. */
+  whatsappText?: string;
+  /** Optional link to the matching service page (e.g. /invest/portfolio-review/). */
+  serviceLink?: {
+    label: string;
+    href: string;
+  };
   /** utm_campaign on the booking link. Defaults to the report slug. */
   campaign?: string;
 }
 
-const { heading, line, report, campaign } = Astro.props;
-
-/** Fixed call line for every article (article template §2, decision 63). */
-const CALL_LINE =
-  'Start with a 30-minute first call. No charge · No obligation. We learn your goals and what you hold today. On your request, we then prepare a full review report of your portfolio.';
+const { heading, line, report, whatsappText, serviceLink, campaign } = Astro.props;
 
 const bookingUrl = new URL(BOOKING_URL);
 bookingUrl.searchParams.set('utm_source', 'website');
 bookingUrl.searchParams.set('utm_medium', 'evidence');
 bookingUrl.searchParams.set('utm_campaign', campaign ?? report);
+
+const whatsappHref = whatsappText ? whatsappCustomUrl(whatsappText) : whatsappUrl('article_end');
 ---
 
 <aside class="rounded-lg bg-fi-dark p-8" aria-label="Portfolio review">
   <h2 class="font-serif text-2xl font-bold text-fi-ink-inv mb-3">{heading}</h2>
-  <p class="text-fi-muted-inv leading-relaxed mb-3">{line}</p>
-  <p class="text-fi-muted-inv leading-relaxed mb-6">{CALL_LINE}</p>
+  <p class="text-fi-muted-inv leading-relaxed mb-6">{line}</p>
   <div class="flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center">
     <Button
+      href={whatsappHref}
+      target="_blank"
+      rel="noopener noreferrer"
+      icon="whatsapp"
+      track={{ event: 'conversation_request', placement: 'article_end', channel: 'whatsapp', report }}
+    >WhatsApp us</Button>
+    <Button
+      variant="secondary"
+      surface="dark"
       href={bookingUrl.toString()}
       target="_blank"
       rel="noopener noreferrer"
       icon="external"
       track={{ event: 'review_booking_click', placement: 'article_end', report }}
     >Book a call</Button>
-    <Button
-      variant="secondary"
-      surface="dark"
-      href={whatsappUrl('article_end')}
-      target="_blank"
-      rel="noopener noreferrer"
-      icon="whatsapp"
-      track={{ event: 'conversation_request', placement: 'article_end', channel: 'whatsapp', report }}
-    >WhatsApp us</Button>
   </div>
-  <div class="mt-4">
+  <p class="mt-3 text-body-sm text-fi-subtle">
+    30-minute introductory call · No charge · No obligation.
+  </p>
+  <div class="mt-4 flex flex-col sm:flex-row sm:flex-wrap items-start sm:items-center gap-x-6 gap-y-2">
+    {serviceLink && (
+      <Button
+        variant="tertiary"
+        surface="dark"
+        href={serviceLink.href}
+        icon="arrow-right"
+        class="justify-start text-left px-0"
+      >{serviceLink.label}</Button>
+    )}
     <Button
       variant="tertiary"
       surface="dark"
       href={SUBSCRIBE_PAGE}
       icon="arrow-right"
       track={{ event: 'subscribe_click', placement: 'guide_end', report }}
+      class="justify-start text-left px-0"
     >Subscribe for new guides</Button>
   </div>
 </aside>

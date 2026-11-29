@@ -1,0 +1,69 @@
+---
+/**
+ * ArticleAuthorStrip Component
+ *
+ * Compact trust block above the end-of-article invite: shows the real person
+ * and AMFI registration behind the article so SEO/AI visitors who land directly
+ * on a report can verify credentials before messaging.
+ */
+import OptimizedImage from './OptimizedImage.astro';
+import {
+  ARN,
+  CREDENTIALS,
+  OWNER_PHOTO,
+  REGISTERED_NAME,
+  TAGLINE,
+} from '../../lib/distributor';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className = '' } = Astro.props;
+const initials = REGISTERED_NAME.split(' ').map((part) => part[0]).slice(0, 2).join('');
+const credentialLine = CREDENTIALS.map((item) => item.text).join(' · ');
+---
+
+<aside
+  class:list={[
+    'not-prose font-sans rounded-lg border border-fi-border bg-fi-light p-5 sm:p-6',
+    className,
+  ]}
+  aria-label="About the distributor"
+>
+  <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+    {OWNER_PHOTO ? (
+      <OptimizedImage
+        src={OWNER_PHOTO}
+        alt={REGISTERED_NAME}
+        preset="avatar"
+        class="w-14 h-14 shrink-0 rounded-full object-cover"
+      />
+    ) : (
+      <div
+        class="w-14 h-14 shrink-0 rounded-full flex items-center justify-center bg-fi-dark text-fi-gold font-bold text-heading-sm select-none"
+        aria-hidden="true"
+      >
+        {initials}
+      </div>
+    )}
+
+    <div class="min-w-0 flex-1">
+      <p class="font-bold text-fi-ink text-body-md leading-snug">{REGISTERED_NAME}</p>
+      <p class="text-body-sm text-fi-muted leading-snug mt-0.5">
+        {TAGLINE} · {ARN}
+      </p>
+      {credentialLine && (
+        <p class="text-body-sm text-fi-muted leading-relaxed mt-1.5">{credentialLine}</p>
+      )}
+      <p class="mt-2">
+        <a
+          href="/about/#distributor"
+          class="text-body-sm font-semibold text-fi-link underline underline-offset-4 decoration-fi-link/40 hover:decoration-fi-link transition-colors"
+        >
+          About &amp; verify ARN →
+        </a>
+      </p>
+    </div>
+  </div>
+</aside>

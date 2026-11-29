@@ -2,62 +2,58 @@
 /**
  * ReportCard Component
  *
- * Editorial card for investigation reports, styled like a filed record without
- * saying so: the category sits on a folder tab on the card's top edge, then the
- * title and hook, a dashed rule, and a typed record in mono (what the report
- * covers, then the date and read time). No stamps, verdicts or figures: a
- * figure on a card reads as a performance claim (rulebook R-07).
- *
- * Key metrics are topic labels and read as "Covers Returns · Risk · Consistency".
+ * Editorial card for guides, case studies, and analysis, styled like a filed
+ * record without saying so: `FORMAT / CATEGORY` sits on a folder tab on the
+ * card's top edge, followed by the title, description, a dashed rule, and a
+ * single compact mono line (date + read time).
  *
  * @example
- * <ReportCard report={report} href={`/reports/${report.slug}`} />
- *
- * @param report - Astro content collection entry with data fields:
- *   title, category, readTime, hook?, keyMetrics?, date, updated?, status?
- * @param href - URL to navigate to on click
- * @param surface - 'dark' (default: homepage band, /reports/) or 'light'; light swaps gold for fi-link
+ * <ReportCard report={report} href={`/reports/${report.slug}/`} />
  */
 
-import Badge from './ui/Badge.astro';
 import FolderTab from './ui/FolderTab.astro';
 import { formatDate } from '../lib/format';
-import { reportCategoryLabel, type ReportCategory } from '../lib/report-categories';
-
-interface KeyMetric {
-  label: string;
-}
+import { computeReadTime } from '../lib/read-time';
+import {
+  reportCategoryLabel,
+  reportFormatCta,
+  reportFormatLabel,
+  type ReportCategory,
+  type ReportFormat,
+} from '../lib/report-categories';
+import { responsive } from '../lib/responsive';
 
 interface Props {
   report: {
     /** Content-collection slug; names the title for the card → article transition */
     slug?: string;
+    body?: string;
     data: {
       title: string;
+      description: string;
       category: ReportCategory;
-      readTime: string;
+      format?: ReportFormat;
       date: string;
       updated?: string;
-      hook?: string;
-      keyMetrics?: KeyMetric[];
-      status?: 'current' | 'archived';
+      readTime?: string;
     };
   };
   href: string;
-  /** Section surface: 'dark' (default) or 'light' */
+  /** Section surface: 'dark' (default: homepage band, /reports/) or 'light' */
   surface?: 'light' | 'dark';
+  /** Wide featured card (e.g. pinned first card on /reports/) */
+  featured?: boolean;
 }
 
-const { report, href, surface = 'dark' } = Astro.props;
+const { report, href, surface = 'dark', featured = false } = Astro.props;
 
 // One class set per surface; gold text and hovers only on dark (style_spec §1).
-// The FolderTab shares the card's fill and border, so it reads as part of the folder.
 const styles = {
   dark: {
     card: 'bg-fi-mid border-fi-border-dark group-hover:border-fi-subtle group-hover:shadow-fi-card-dark',
     meta: 'text-fi-subtle',
     title: 'text-fi-ink-inv group-hover:text-fi-gold',
-    hook: 'text-fi-muted-inv',
+    description: 'text-fi-muted-inv',
     rule: 'border-fi-border-dark',
     value: 'text-fi-ink-inv',
     cta: 'text-fi-gold',
@@ -66,66 +62,62 @@ const styles = {
     card: 'bg-white border-fi-border shadow-fi-card group-hover:border-fi-subtle',
     meta: 'text-fi-muted',
     title: 'text-fi-ink group-hover:text-fi-link',
-    hook: 'text-fi-muted',
+    description: 'text-fi-muted',
     rule: 'border-fi-border',
     value: 'text-fi-ink',
     cta: 'text-fi-link',
   },
 }[surface];
 
-const { title, category, readTime, date, updated, hook, keyMetrics = [], status = 'current' } = report.data;
+const {
+  title,
+  description,
+  category,
+  format = 'guide',
+  date,
+  updated,
+  readTime,
+} = report.data;
 
-// Each part stays on one line when the row wraps, so a two-word topic never splits.
-const record = [
-  keyMetrics.length > 0 && {
-    label: 'Covers',
-    parts: keyMetrics.map((metric) => metric.label),
-  },
-  {
-    label: updated ? 'Updated' : 'Published',
-    parts: [formatDate(updated ?? date, 'short'), readTime],
-  },
-].filter((row): row is { label: string; parts: string[] } => Boolean(row));
+const resolvedReadTime = computeReadTime(report.body ?? '', readTime);
+const tabLabel = `${reportFormatLabel(format)} / ${reportCategoryLabel(category)}`;
 
 // Same name as the article H1 (ArticleLayout.astro), so the title moves into
-// place on navigation. Slugs are unique, so names never clash on one page.
+// place on navigation.
 const titleTransition = report.slug ? `view-transition-name: report-${report.slug}` : undefined;
 ---
 
 <a href={href} class="block h-full group">
   <div class="h-full flex flex-col transition-transform duration-200 group-hover:-translate-y-1">
-    <!-- The category on a folder tab: -mb-px lets the tab cover the card's top border. -->
-    <div class="flex items-end justify-between gap-3">
-      <FolderTab surface={surface} class="group-hover:border-fi-subtle">{reportCategoryLabel(category)}</FolderTab>
-      {status === 'archived' && <Badge variant={surface === 'dark' ? 'dark' : 'default'} size="sm">Historical</Badge>}
-    </div>
+    <FolderTab surface={surface} class="group-hover:border-fi-subtle">{tabLabel}</FolderTab>
 
     <article class:list={[styles.card, 'flex-1 flex flex-col border rounded-lg rounded-tl-none p-6 transition-all duration-200']}>
-      <h2 class:list={[styles.title, 'text-heading-sm font-bold leading-tight line-clamp-2 transition-colors duration-200']} style={titleTransition}>
+      <h2
+        class:list={[
+          styles.title,
+          featured ? responsive.h3 : 'text-heading-sm',
+          'font-bold leading-tight line-clamp-3 transition-colors duration-200',
+        ]}
+        style={titleTransition}
+      >
         {title}
       </h2>
 
-      {hook && (
-        <p class:list={[styles.hook, 'text-body-sm leading-relaxed mt-3']}>{hook}</p>
-      )}
+      <p class:list={[styles.description, 'text-body-sm leading-relaxed mt-3']}>{description}</p>
 
-      <!-- The typed record: mono labels and values under a dashed rule, kept at the foot
-           (mt-auto) with at least pt-5 above it when the hook is long. -->
       <div class="mt-auto pt-5">
-        <dl class:list={[styles.rule, 'pt-4 border-t border-dashed space-y-2']}>
-          {record.map((row) => (
-            <!-- Label above value on phones, side by side from sm. -->
-            <div class="grid gap-x-3 gap-y-0.5 sm:grid-cols-fi-record font-mono text-body-sm leading-snug">
-              <dt class:list={[styles.meta, 'text-caption uppercase pt-0.5']}>{row.label}</dt>
-              <dd class:list={[styles.value, 'tabular-nums']}>
-                {row.parts.map((part, i) => <>{i > 0 && ' · '}<span class="whitespace-nowrap">{part}</span></>)}
-              </dd>
-            </div>
-          ))}
-        </dl>
+        <p class:list={[styles.rule, styles.meta, 'pt-4 border-t border-dashed font-mono text-body-sm leading-snug tabular-nums']}>
+          {updated ? (
+            <span class="whitespace-nowrap">Updated <span class={styles.value}>{formatDate(updated, 'short')}</span></span>
+          ) : (
+            <span class:list={[styles.value, 'whitespace-nowrap']}>{formatDate(date, 'short')}</span>
+          )}
+          {' · '}
+          <span class:list={[styles.value, 'whitespace-nowrap']}>{resolvedReadTime}</span>
+        </p>
       </div>
 
-      <span class:list={[styles.cta, 'mt-5 text-caption font-semibold inline-block transition-transform duration-200 group-hover:translate-x-2']}>Read Investigation →</span>
+      <span class:list={[styles.cta, 'mt-4 text-body-sm font-semibold inline-block transition-transform duration-200 group-hover:translate-x-2']}>{reportFormatCta(format)}</span>
     </article>
   </div>
 </a>

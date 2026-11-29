@@ -1,24 +1,20 @@
 ---
 title: "Mutual Fund Categories Explained"
-description: "Compare Flexi Cap, Multi Cap, Multi Asset Allocation and Balanced Advantage funds by SEBI rules, asset allocation, benchmarks and risks."
-hook: "Flexi Cap, Multi Cap, Multi Asset and Dynamic Asset, these categories can sound similar while imposing very different rules on equity, debt, market-cap exposure and residual assets."
+description: "Compare Flexi Cap, Multi Cap, Multi Asset Allocation and Balanced Advantage funds by SEBI rules, portfolio mix, benchmarks and risks."
 date: "2026-08-06"
 updated: "2026-10-20"
-readTime: "8 min read"
-category: "Category Comparison"
-tags:
-  - "Mutual Fund Categories"
-  - "Flexi Cap"
-  - "Multi Cap"
-  - "Balanced Advantage"
-  - "Multi Asset Allocation"
-keyMetrics:
-  - label: "Mandate"
-  - label: "Portfolio mix"
-  - label: "Risks"
+category: "Mutual Funds"
+format: "guide"
+related:
+  - "same-category-different-returns"
+  - "five-checks-mutual-fund"
 serviceInvite:
   heading: "Not sure what your funds' categories add up to?"
   line: "In a portfolio review, we check which categories your funds sit in, where they overlap, and whether the mix fits your risk profile."
+  whatsappText: "Hi Ishpreet, I read your fund categories guide and want to check how my funds fit together."
+  serviceLink:
+    label: "How a portfolio review works"
+    href: "/invest/portfolio-review/"
 ---
 
 Investors often compare mutual funds from different categories as if they are playing the same game. This can mislead investors because each category follows a different framework. The Securities and Exchange Board of India (SEBI)[^sebi] sets the rules for each category. These rules state which assets a fund may own, how much of each asset it must hold, and how the manager may use the remaining assets.

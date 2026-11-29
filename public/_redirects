@@ -32,3 +32,6 @@
 /feed /feed.xml 301
 /feed/ /feed.xml 301
 /rss.xml /feed.xml 301
+
+# C01 CSV removed from public downloads (full category-level data offered on email request).
+/data/reports/c01_category_spread.csv /reports/same-category-different-returns/ 301

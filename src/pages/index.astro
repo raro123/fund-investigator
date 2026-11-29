@@ -22,16 +22,17 @@ import { ARN, BOOKING_URL, CONTACT_EMAIL, TAGLINE } from '../lib/distributor';
 import { whatsappUrl, type WhatsappPlacement } from '../lib/whatsapp';
 import { homeServices } from '../lib/services';
 
-// Featured by slug, not "latest": only guides whose card text names no fund may
-// sit on a page that promotes the service (handoff §2, Links). Replace these
-// with the decision guides once they are published (log #74). Both were held under
-// COM-002 (2026-10-19) and are back as generic rewrites naming no scheme
-// (2026-10-20); a missing slug drops out and the section shows only the subscription.
-const featuredGuideSlugs = ['five-checks-mutual-fund', 'mutual-fund-categories-explained'];
+// Featured guides driven by frontmatter (`featured` rank ascending, fallback to latest).
 const allReports = await getCollection('reports');
-const featuredGuides = featuredGuideSlugs
-  .map((slug) => allReports.find((report) => report.slug === slug))
-  .filter((report) => report !== undefined);
+const featuredGuides = allReports
+  .filter((report) => !report.id.startsWith('_'))
+  .sort((a, b) => {
+    const aRank = a.data.featured ?? Number.MAX_SAFE_INTEGER;
+    const bRank = b.data.featured ?? Number.MAX_SAFE_INTEGER;
+    if (aRank !== bRank) return aRank - bRank;
+    return new Date(b.data.date).valueOf() - new Date(a.data.date).valueOf();
+  })
+  .slice(0, 2);
 
 // Each section's buttons are tracked by placement: Zoho and WhatsApp report no
 // placement back, so the click event is the only record of which button worked.
@@ -158,7 +159,7 @@ const ctaRow = 'flex flex-col sm:flex-row items-stretch sm:items-center justify-
     <SectionHeading
       title="Our investigations."
       lead={featuredGuides.length > 0
-        ? 'Read our analysis and see our methods.'
+        ? 'Read our case studies and guides.'
         : 'We are preparing our next investigations. Get each one by email.'}
       surface="dark"
     />

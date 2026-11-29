@@ -19,6 +19,7 @@ export type WhatsappPlacement =
   | 'invest_faq'
   | 'about'
   | 'footer'
+  | 'reports_index'
   | 'article_end'
   | 'lp_review_hero'
   | 'lp_review_cta'
@@ -53,6 +54,7 @@ const prefilledText: Record<WhatsappPlacement, string> = {
   invest_faq: `Hi ${FIRST_NAME}, I have a question about Invest with support.`,
   about: `Hi ${FIRST_NAME}, I'd like to book a first call.`,
   footer: `Hi ${FIRST_NAME}, I have a question.`,
+  reports_index: `Hi ${FIRST_NAME}, I was reading your guides and would like to talk about my investments.`,
   article_end: `Hi ${FIRST_NAME}, I read your guide and I'd like a review of my mutual fund portfolio.`,
   // Landing pages: the text names the reader's topic, so the chat shows why they wrote.
   lp_review_hero: `Hi ${FIRST_NAME}, I'd like a review of my mutual fund portfolio.`,
@@ -88,6 +90,11 @@ const prefilledText: Record<WhatsappPlacement, string> = {
  */
 export function whatsappUrl(placement: WhatsappPlacement): string {
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(prefilledText[placement])}`;
+}
+
+/** Build a wa.me link with custom article-specific prefilled text. */
+export function whatsappCustomUrl(text: string): string {
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
 }
 
 /**

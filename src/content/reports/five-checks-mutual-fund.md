@@ -1,24 +1,23 @@
 ---
 title: "How to Investigate a Mutual Fund: Five Questions"
-description: "How to evaluate a mutual fund with five questions: benchmark, consistency, Sharpe ratio, drawdown and recovery time, worked through on a hypothetical fund."
+description: "Five questions to check any mutual fund: benchmark, consistency, risk-adjusted return, drawdown and recovery time — worked through step by step."
 seo:
   title: "Evaluate a Mutual Fund: Five Questions"
-hook: "Whether you own a fund or are considering a new one, use these five questions to evaluate its historical performance and risk profile."
 date: "2026-07-12"
 updated: "2026-10-20"
-readTime: "7 min read"
-category: "Methodology"
-tags:
-    - "Methodology"
-    - "Fund Evaluation"
-    - "Risk Analysis"
-keyMetrics:
-  - label: "Returns"
-  - label: "Risk"
-  - label: "Consistency"
+category: "Mutual Funds"
+format: "guide"
+featured: 2
+related:
+  - "same-category-different-returns"
+  - "mutual-fund-categories-explained"
 serviceInvite:
   heading: "Want these five questions answered for your own funds?"
   line: "In a portfolio review, we ask these five questions of every fund you hold and show you the evidence before you decide anything."
+  whatsappText: "Hi Ishpreet, I read your five checks guide and would like to review my mutual funds."
+  serviceLink:
+    label: "How a portfolio review works"
+    href: "/invest/portfolio-review/"
 ---
 
 With thousands of mutual funds to choose from, finding the right fund can be difficult. A convincing sales pitch can make the decision even harder. However, with the right framework, you can look beyond the sales pitch. This article introduces five questions you can use to assess a fund’s returns, consistency, and risk. The answers provide a starting point for deciding whether the fund belongs in your portfolio.

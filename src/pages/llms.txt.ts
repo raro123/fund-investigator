@@ -9,7 +9,7 @@ export const GET: APIRoute = async ({ site }) => {
 
   // Sort by date descending
   const sorted = reports
-    .filter((report) => report.data.status !== 'archived')
+    .filter((report) => !report.id.startsWith('_'))
     .sort(
       (a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime()
     );

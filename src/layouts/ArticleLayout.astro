@@ -3,10 +3,13 @@ import Layout from './Layout.astro';
 import type { MarkdownHeading } from 'astro';
 import type { CollectionEntry } from 'astro:content';
 import Button from '../components/ui/Button.astro';
-import ArchivedReportNotice from '../components/ui/ArchivedReportNotice.astro';
+import Section from '../components/ui/Section.astro';
+import SectionHeading from '../components/ui/SectionHeading.astro';
+import ReportCard from '../components/ReportCard.astro';
 import ArticleBreadcrumbs from '../components/ui/ArticleBreadcrumbs.astro';
 import ArticleMetadata from '../components/ui/ArticleMetadata.astro';
 import ArticleTableOfContents from '../components/ui/ArticleTableOfContents.astro';
+import ArticleAuthorStrip from '../components/ui/ArticleAuthorStrip.astro';
 import ArticleServiceInvite from '../components/ui/ArticleServiceInvite.astro';
 import {
   reportSchemaGraph,
@@ -14,19 +17,31 @@ import {
   resolveReportImage,
 } from '../lib/schema';
 import { SUBSCRIBE_PAGE } from '../lib/substack';
+import { RISK_WARNING, SIF_WARNING } from '../lib/distributor';
 
 interface Props {
   frontmatter: CollectionEntry<'reports'>['data'];
   headings: MarkdownHeading[];
   articleBody: string;
   reportSlug: string;
+  readTime: string;
+  relatedReports?: CollectionEntry<'reports'>[];
   /** The report's footnotes, lifted out of the body by rehype-split-footnotes. */
   footnotesHtml?: string;
   /** Everything after a `<!-- notes -->` marker, lifted out by rehype-split-footnotes. */
   notesHtml?: string;
 }
 
-const { frontmatter, headings, articleBody, reportSlug, footnotesHtml, notesHtml } = Astro.props;
+const {
+  frontmatter,
+  headings,
+  articleBody,
+  reportSlug,
+  readTime,
+  relatedReports = [],
+  footnotesHtml,
+  notesHtml,
+} = Astro.props;
 // Shared by the article body and its notes, which render apart so the service
 // invite can sit between them.
 const proseClasses = 'article-prose prose prose-lg prose-slate prose-headings:text-fi-ink prose-headings:font-bold prose-headings:font-serif prose-p:font-serif prose-p:text-fi-muted prose-p:leading-loose prose-a:text-fi-ink prose-a:font-semibold prose-a:no-underline prose-a:border-b-2 prose-a:border-fi-gold/30 hover:prose-a:border-fi-gold hover:prose-a:text-fi-link prose-a:transition-colors prose-blockquote:font-serif prose-blockquote:italic prose-blockquote:border-l-fi-gold prose-blockquote:bg-fi-light prose-blockquote:py-2 prose-blockquote:px-6 prose-img:rounded-lg prose-img:border prose-img:border-fi-border prose-img:shadow-fi-card prose-li:font-serif prose-li:marker:text-fi-muted prose-table:font-serif prose-td:tabular-nums';
@@ -47,8 +62,7 @@ const breadcrumbs = [
   { label: 'Home', href: '/' },
   { label: 'Investigations', href: '/reports/' },
 ];
-import { ARN, RISK_WARNING, SIF_WARNING, TAGLINE } from '../lib/distributor';
-const isSifArticle = frontmatter.tags.some((tag) => tag.toLowerCase() === 'sif');
+const isSifArticle = Boolean(frontmatter.isSif || frontmatter.category === 'SIFs');
 ---
 
 <Layout
@@ -70,7 +84,6 @@ const isSifArticle = frontmatter.tags.some((tag) => tag.toLowerCase() === 'sif')
     publishedTime: frontmatter.date,
     modifiedTime: frontmatter.updated || frontmatter.date,
     section: frontmatter.category,
-    tags: frontmatter.tags,
   }}
 >
   <div
@@ -92,14 +105,14 @@ const isSifArticle = frontmatter.tags.some((tag) => tag.toLowerCase() === 'sif')
     <div class="max-w-3xl mx-auto space-y-6">
       <ArticleBreadcrumbs items={breadcrumbs} />
       <h1 class="font-serif text-4xl md:text-5xl lg:text-6xl font-bold text-fi-ink-inv leading-tight" style={`view-transition-name: report-${reportSlug}`}>{frontmatter.title}</h1>
-      <p class="max-w-2xl font-serif text-xl leading-relaxed text-fi-muted-inv">{frontmatter.hook ?? frontmatter.description}</p>
+      <p class="max-w-2xl font-serif text-xl leading-relaxed text-fi-muted-inv">{frontmatter.description}</p>
       <ArticleMetadata
         published={frontmatter.date}
         updated={frontmatter.updated}
-        readTime={frontmatter.readTime}
+        readTime={readTime}
         category={frontmatter.category}
-        status={frontmatter.status}
-        byline={frontmatter.byline}
+        format={frontmatter.format}
+        dataAsOf={frontmatter.dataAsOf}
       />
     </div>
   </header>
@@ -109,27 +122,19 @@ const isSifArticle = frontmatter.tags.some((tag) => tag.toLowerCase() === 'sif')
       <ArticleTableOfContents headings={headings} />
 
       <div class="mx-auto w-full max-w-fi-content xl:col-start-2 xl:row-start-1">
-      {frontmatter.status === 'archived' && frontmatter.analysisThrough && frontmatter.supersededBy && (
-        <div class="mb-12">
-          <ArchivedReportNotice
-            analysisThrough={frontmatter.analysisThrough}
-            supersededBy={frontmatter.supersededBy}
-          />
-        </div>
-      )}
-
       <div class={proseClasses}>
         <slot />
       </div>
 
       {frontmatter.serviceInvite ? (
         <>
-          <!-- Generic guide: the service invite comes straight after the article,
-               above its notes. -->
-          <div class="mt-16">
+          <ArticleAuthorStrip class="mt-14" />
+          <div class="mt-6">
             <ArticleServiceInvite
               heading={frontmatter.serviceInvite.heading}
               line={frontmatter.serviceInvite.line}
+              whatsappText={frontmatter.serviceInvite.whatsappText}
+              serviceLink={frontmatter.serviceInvite.serviceLink}
               report={reportSlug}
               campaign={frontmatter.serviceInvite.campaign}
             />
@@ -141,8 +146,8 @@ const isSifArticle = frontmatter.tags.some((tag) => tag.toLowerCase() === 'sif')
         <>
           {notesHtml && <div class={proseClasses} set:html={notesHtml} />}
           {footnotesHtml && <div class={proseClasses} set:html={footnotesHtml} />}
-          <div class="mt-16 pt-8 border-t border-fi-border">
-            <!-- One clear parting action after the report has delivered its evidence. -->
+          <ArticleAuthorStrip class="mt-14" />
+          <div class="mt-6">
             <div class="bg-fi-dark rounded-lg p-8 flex flex-col md:flex-row items-center gap-6 text-center md:text-left">
               <div class="flex-1">
                 <h3 class="text-xl font-bold text-fi-ink-inv mb-2">Subscribe for Investigation Briefs</h3>
@@ -161,17 +166,25 @@ const isSifArticle = frontmatter.tags.some((tag) => tag.toLowerCase() === 'sif')
           <h4 class="font-semibold text-fi-ink mb-3">Disclaimer</h4>
           <p class="mb-3">{RISK_WARNING}</p>
           {isSifArticle && <p class="mb-3">{SIF_WARNING}</p>}
-          <p class="mb-3">
-            This article is general information. It does not consider your personal circumstances and is not a recommendation to invest in any fund or category. Past performance does not guarantee future results.
-          </p>
           <p>
-            Fund Investigator is run by an {TAGLINE} ({ARN}).
+            This article is general information. It does not consider your personal circumstances and is not a recommendation to invest in any fund or category. Past performance does not guarantee future results.
           </p>
         </div>
       </div>
       </div>
     </div>
   </article>
+
+  {relatedReports.length > 0 && (
+    <Section background="light" spacing="md" maxWidth="xl">
+      <SectionHeading title="Read next" />
+      <div class="grid sm:grid-cols-2 gap-6">
+        {relatedReports.map((item) => (
+          <ReportCard report={item} href={`/reports/${item.slug}/`} surface="light" />
+        ))}
+      </div>
+    </Section>
+  )}
 
   <div
     id="image-lightbox"
