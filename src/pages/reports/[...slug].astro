@@ -1,33 +1,53 @@
 ---
 import { getCollection, render } from 'astro:content';
 import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import { computeReadTime } from '../../lib/read-time';
 import { validateSubscribeMarker } from '../../lib/remark-investigation-brief-cta.mjs';
 
 export async function getStaticPaths() {
-  const reports = await getCollection('reports');
+  const reports = (await getCollection('reports')).filter(
+    (report) => !report.id.startsWith('_'),
+  );
 
   for (const report of reports) {
-    if (!report.id.startsWith('_')) {
-      validateSubscribeMarker(report.body, report.id);
-    }
+    validateSubscribeMarker(report.body, report.id);
   }
 
-  return reports
-    .filter(report => !report.id.startsWith('_'))
-    .map(report => ({
+  return reports.map((report) => {
+    const bySlug = new Map(reports.map((entry) => [entry.slug, entry]));
+    const explicitRelated = (report.data.related ?? [])
+      .map((slug) => bySlug.get(slug))
+      .filter((entry): entry is (typeof reports)[number] => Boolean(entry && entry.slug !== report.slug));
+
+    const fallbackRelated = reports
+      .filter((entry) => entry.slug !== report.slug && !explicitRelated.some((rel) => rel.slug === entry.slug))
+      .sort((a, b) => {
+        const aRank = a.data.featured ?? Number.MAX_SAFE_INTEGER;
+        const bRank = b.data.featured ?? Number.MAX_SAFE_INTEGER;
+        if (aRank !== bRank) return aRank - bRank;
+        return new Date(b.data.date).valueOf() - new Date(a.data.date).valueOf();
+      });
+
+    const relatedReports = [...explicitRelated, ...fallbackRelated].slice(0, 2);
+
+    return {
       params: { slug: report.slug },
-      props: { report },
-    }));
+      props: { report, relatedReports },
+    };
+  });
 }
 
-const { report } = Astro.props;
+const { report, relatedReports } = Astro.props;
 const { Content, headings, remarkPluginFrontmatter } = await render(report);
+const readTime = computeReadTime(report.body, report.data.readTime);
 ---
 <ArticleLayout
   frontmatter={report.data}
   headings={headings}
   reportSlug={report.slug}
   articleBody={report.body}
+  readTime={readTime}
+  relatedReports={relatedReports}
   footnotesHtml={remarkPluginFrontmatter.footnotesHtml}
   notesHtml={remarkPluginFrontmatter.notesHtml}
 >

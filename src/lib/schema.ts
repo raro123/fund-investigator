@@ -64,28 +64,13 @@ const ORG_DESCRIPTION = SITE_DESCRIPTION;
 
 type SchemaObject = Record<string, unknown>;
 
-/** Who signs a report: the ARN holder, or the brand (see `byline` in content.config.ts). */
-export type Byline = 'owner' | 'brand';
-
-/** Visible and machine-readable author name, so the byline, the schema and the .md copy agree. */
-export const reportAuthorName = (byline: Byline = 'owner'): string =>
-  byline === 'owner' ? REGISTERED_NAME : 'Fund Investigator';
-
 export interface ArticleFrontmatter {
   title: string;
   description: string;
   date: string;
   updated?: string;
   category?: string;
-  tags?: string[];
-  byline?: Byline;
   faq?: ReadonlyArray<{ question: string; answer: string }>;
-  dataset?: {
-    name: string;
-    description: string;
-    temporalCoverage: string;
-    file: string;
-  };
   seo?: {
     title?: string;
     description?: string;
@@ -158,8 +143,8 @@ export const resolveArticleMetadata = (
  * finance site, and ArticleMetadata shows the same name in the visible byline.
  * The Organization stays the publisher either way.
  */
-export const authorRef = (site?: URL, byline: Byline = 'owner'): SchemaObject =>
-  ({ '@id': byline === 'owner' ? personId(site) : orgId(site) });
+export const authorRef = (site?: URL): SchemaObject =>
+  ({ '@id': personId(site) });
 
 /**
  * Resolves an image path to an absolute URL. Social platforms and Google both
@@ -245,10 +230,9 @@ export const articleSchema = (
     datePublished: asDate(frontmatter.date),
     dateModified: asDate(frontmatter.updated ?? frontmatter.date),
     articleSection: frontmatter.category,
-    keywords: frontmatter.tags,
     inLanguage: LANGUAGE,
     isAccessibleForFree: true,
-    author: authorRef(site, frontmatter.byline),
+    author: authorRef(site),
     publisher: { '@id': orgId(site) },
     ...(normalizedArticleBody
       ? {
@@ -296,39 +280,6 @@ const faqQuestions = (faq: ReadonlyArray<{ question: string; answer: string }>):
     acceptedAnswer: { '@type': 'Answer', text: item.answer },
   }));
 
-/**
- * The report's data download as a schema.org Dataset, so answer engines and
- * dataset search can cite the numbers with their source and period.
- */
-export const datasetSchema = (
-  frontmatter: ArticleFrontmatter,
-  pageUrl: string,
-  site?: URL,
-): SchemaObject => {
-  const dataset = frontmatter.dataset!;
-  return buildPiece({
-    '@type': 'Dataset',
-    '@id': `${pageUrl}#dataset`,
-    name: dataset.name,
-    description: dataset.description,
-    url: pageUrl,
-    temporalCoverage: dataset.temporalCoverage,
-    spatialCoverage: { '@type': 'Country', name: 'India' },
-    creator: { '@id': orgId(site) },
-    publisher: { '@id': orgId(site) },
-    isAccessibleForFree: true,
-    inLanguage: LANGUAGE,
-    keywords: frontmatter.tags,
-    datePublished: asDate(frontmatter.date),
-    dateModified: asDate(frontmatter.updated ?? frontmatter.date),
-    distribution: [{
-      '@type': 'DataDownload',
-      encodingFormat: 'text/csv',
-      contentUrl: new URL(dataset.file, `${origin(site)}/`).toString(),
-    }],
-  });
-};
-
 export const reportSchemaPieces = (
   frontmatter: ArticleFrontmatter,
   pageUrl: string,
@@ -372,13 +323,11 @@ export const reportSchemaPieces = (
   return [
     organizationSchema(site),
     websiteSchema(site),
-    // The author entity must be in the same graph, or its reference dangles.
-    ...((frontmatter.byline ?? 'owner') === 'owner' ? [personSchema(site)] : []),
+    personSchema(site),
     image,
     page,
     articleSchema(frontmatter, pageUrl, site, articleBody),
     breadcrumb,
-    ...(frontmatter.dataset ? [datasetSchema(frontmatter, pageUrl, site)] : []),
   ] as GraphEntity[];
 };
 

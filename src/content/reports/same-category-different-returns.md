@@ -1,21 +1,23 @@
 ---
 title: "Same Category, Different Returns: How Far Apart Can Two Mutual Funds Be?"
-description: "Two people put ₹10 lakh each into flexi cap funds. Five years later, one had ₹13.7 lakh and the other ₹18.8 lakh. Why mutual funds in the same category differ."
+description: "Two colleagues put ₹10 lakh each into flexi cap funds. Five years later, they were ₹5 lakh apart. Why funds in the same category differ."
 seo:
   title: "Same Category, Different Mutual Fund Returns"
-hook: "A case study: two colleagues put ₹10 lakh each into flexi cap funds. Five years later, they were about ₹5 lakh apart, and both asked us why."
 date: "2026-11-08"
-readTime: "5 min read"
-byline: owner
-category: "Category Comparison"
-tags: ["Fund Categories", "Return Dispersion", "Fund Costs", "Portfolio Review"]
-keyMetrics:
-  - label: "Five years"
-  - label: "Three categories"
-  - label: "In rupees"
+dataAsOf: "2026-10-19"
+category: "Mutual Funds"
+format: "case-study"
+featured: 1
+related:
+  - "five-checks-mutual-fund"
+  - "mutual-fund-categories-explained"
 serviceInvite:
   heading: "See where each of your funds stands"
   line: "In a portfolio review, we check every fund you hold against its category and its stated benchmark index, and we look at the whole mix before any single fund."
+  whatsappText: "Hi Ishpreet, I read your piece on same-category fund returns and want to check my mutual funds."
+  serviceLink:
+    label: "See how a portfolio review works"
+    href: "/invest/portfolio-review/"
   campaign: "c01"
 faq:
   - question: "Is it normal for two funds in the same category to give very different returns?"
@@ -24,11 +26,6 @@ faq:
     answer: "Only a small part. Inside one category, the cost of direct plans typically differs by 0.4 to 1.1 points a year. The five-year return gap was about 4 to 7 points a year."
   - question: "Should I hold two funds from the same category?"
     answer: "It depends on what they hold and how they move together. In a review, we check this for every pair of funds you hold. Fewer funds can be the right result."
-dataset:
-  name: "Return spread inside SEBI mutual fund categories, India, 2021–2026"
-  description: "Yearly and five-year returns at the 10th, 25th, 50th, 75th and 90th percentile of 11 SEBI equity and hybrid mutual fund categories (direct growth plans), with the category index total return. Category-level percentiles only: no single-fund values. Source: Fund Investigator analysis of AMFI daily NAVs and Nifty total return indices."
-  temporalCoverage: "2021-01-01/2026-10-19"
-  file: "/data/reports/c01_category_spread.csv"
 ---
 
 Mutual funds in the same category can give very different returns. Over five years, two funds with the same label can end about ₹5 lakh apart on ₹10 lakh. Here is how that looks for two colleagues.
@@ -142,7 +139,6 @@ It depends on what they hold and how they move together. In a review, we check t
 - Funds: all open-ended large cap, flexi cap and mid cap funds with five full years of data (22 to 27 funds in each category). Direct growth plans only, so commission does not affect the comparison. Closed and merged funds are included.
 - Period: five years to 19 October 2026.
 - Cost: AMFI TER disclosures, latest values (October 2026).
-- The download has the same figures for 11 categories, year by year from 2021: [download the data (CSV)](/data/reports/c01_category_spread.csv).
 
 **Sources.** Fund Investigator analysis of AMFI daily NAVs, AMFI TER disclosures and Nifty total return indices. Data as of 19 October 2026.
 

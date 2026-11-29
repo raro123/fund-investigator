@@ -103,7 +103,7 @@ export const GET: APIRoute = async ({ site }) => {
     remarkPlugins: [remarkInvestigationBriefCta],
   });
   const currentReports = reports
-    .filter((report) => !report.id.startsWith('_') && report.data.status !== 'archived')
+    .filter((report) => !report.id.startsWith('_'))
     .sort((a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime());
 
   const items = await Promise.all(currentReports.map(async (report) => {
@@ -121,14 +121,14 @@ export const GET: APIRoute = async ({ site }) => {
       description: metadata.description,
       link: `/reports/${report.slug}/`,
       pubDate: new Date(`${report.data.date}T00:00:00Z`),
-      categories: [report.data.category, ...report.data.tags],
+      categories: [report.data.category],
       content,
     };
   }));
 
   return rss({
-    title: 'Fund Investigator Investigations',
-    description: 'Mutual fund research with benchmark comparisons, risk-adjusted metrics, and historical evidence.',
+    title: 'Fund Investigator Guides & Case Studies',
+    description: 'Guides, case studies and analysis for Indian mutual fund, portfolio and SIF investors.',
     site: siteUrl,
     items,
     customData: '<language>en-IN</language>',
