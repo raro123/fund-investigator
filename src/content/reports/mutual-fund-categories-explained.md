@@ -13,7 +13,7 @@ serviceInvite:
   line: "In a portfolio review, we check which categories your funds sit in, where they overlap, and whether the mix fits your risk profile."
   whatsappText: "Hi Ishpreet, I read your fund categories guide and want to check how my funds fit together."
   serviceLink:
-    label: "See how a portfolio review works"
+    label: "How a portfolio review works"
     href: "/invest/portfolio-review/"
 ---
 

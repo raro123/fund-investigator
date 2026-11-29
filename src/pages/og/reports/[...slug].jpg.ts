@@ -15,10 +15,7 @@ export async function getStaticPaths() {
 
 export async function GET({ props }) {
   const { title, category, format = 'guide' } = props.report.data;
-  const categoryLabel = reportCategoryLabel(category);
-  const eyebrow = format === 'case-study'
-    ? `${categoryLabel} · ${reportFormatLabel(format)}`
-    : categoryLabel;
+  const eyebrow = `${reportFormatLabel(format)} / ${reportCategoryLabel(category)}`;
 
   return renderOgCard({
     eyebrow,

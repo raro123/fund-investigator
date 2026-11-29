@@ -62,13 +62,14 @@ const whatsappHref = whatsappText ? whatsappCustomUrl(whatsappText) : whatsappUr
   <p class="mt-3 text-body-sm text-fi-subtle">
     30-minute introductory call · No charge · No obligation.
   </p>
-  <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
+  <div class="mt-4 flex flex-col sm:flex-row sm:flex-wrap items-start sm:items-center gap-x-6 gap-y-2">
     {serviceLink && (
       <Button
         variant="tertiary"
         surface="dark"
         href={serviceLink.href}
         icon="arrow-right"
+        class="justify-start text-left px-0"
       >{serviceLink.label}</Button>
     )}
     <Button
@@ -77,6 +78,7 @@ const whatsappHref = whatsappText ? whatsappCustomUrl(whatsappText) : whatsappUr
       href={SUBSCRIBE_PAGE}
       icon="arrow-right"
       track={{ event: 'subscribe_click', placement: 'guide_end', report }}
+      class="justify-start text-left px-0"
     >Subscribe for new guides</Button>
   </div>
 </aside>

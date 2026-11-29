@@ -219,12 +219,10 @@ The homepage's problems and services use one idea from the brand ("We investigat
 - No mugshots, "confidential" stamps, redacted lines or green ticks (a typed file, not a feature list). The three differences are not on the homepage; they live on `/about/` (nav).
 
 ### Report Cards (`ReportCard.astro`, homepage band and `/reports/`, S61, refreshed 2026-11-29)
-- Styled like a filed record without saying so. The subject category (`Portfolio`, `Mutual Funds`, `SIFs`, `GIFT City`, `Investing`) sits on a folder tab on the card's top edge, paired with the format label (`Case Study`, `Guide`, `Analysis`) on the right (`text-fi-subtle` on dark, `text-fi-muted` on light).
-- Title (`line-clamp-3`) and `description` teaser, then a dashed rule and a **typed record** in mono at the foot: a `fi-subtle` label column (`grid-cols-fi-record` from `sm`, label above value on phones) and `fi-ink-inv` values, each part `whitespace-nowrap`:
-  - `Updated` (or `Published`) with the date and auto-computed read time;
-  - `Data as of` (month/year) only when `dataAsOf` is set in frontmatter.
+- Styled like a filed record without saying so. `FORMAT / CATEGORY` (e.g. `CASE STUDY / MUTUAL FUNDS`, `GUIDE / SIFS`) sits in one folder tab on the card's top edge.
+- Title (`line-clamp-3`) and `description` teaser, then a dashed rule and a single compact mono line at the foot (`date` or `Updated date` · auto-computed read time).
 - No icons, no stamps, verdicts or figures: a figure on a card reads as a performance claim (rulebook R-07).
-- Surfaces: `dark` (default, `fi-mid` on `fi-dark`, gold title hover and format CTA) and `light` (white, `fi-link`, never gold on white — used for in-article "Read next" cards).
+- Surfaces: `dark` (default, `fi-mid` on `fi-dark`, gold title hover and `text-body-sm` format CTA) and `light` (white, `fi-link`, never gold on white — used for in-article "Read next" cards).
 - The tab is `FolderTab.astro`, shared with the homepage subscribe card: a "Stay updated" tab on a `Card variant="dark"` (`rounded-tl-none`) with one sentence ("Subscribers get every new investigation by email." in `fi-ink-inv`) and the secondary Subscribe button. No heading, no icons, never "free".
 
 ### Check List (`CheckList.astro`) and FAQ List (`FaqList.astro`)
