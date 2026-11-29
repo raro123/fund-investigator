@@ -16,6 +16,10 @@
 export interface FaqItem {
   question: string;
   answer: string;
+  link?: {
+    label: string;
+    href: string;
+  };
 }
 
 export interface FaqGroup {
@@ -117,6 +121,10 @@ export const reviewFaq: FaqItem[] = [
   {
     question: 'Why do I need a mutual fund distributor?',
     answer: "You don't need one to invest. Apps and direct plans let you do it yourself, if you have the time and the knowledge. An AMFI-registered mutual fund distributor helps when you want someone to look at all your funds together, explain what the numbers mean and keep reviewing them as markets and your plans change. Our recommendations for clients come with the what, the why and the trade-offs. We are paid by the fund house through regular plans, which have higher expense ratios than direct plans. A SEBI-registered investment adviser is another route: you pay the adviser a fee and invest in direct plans on their advice.",
+    link: {
+      label: 'Our comparison explains when each one fits.',
+      href: '/reports/mutual-fund-distributor-vs-investment-adviser/',
+    },
   },
   {
     question: 'Do I pay for a mutual fund portfolio review?',

@@ -33,7 +33,20 @@ const { items, openFirst = true, class: className = '' } = Astro.props;
         {item.question}
         <span class="text-heading-sm leading-none text-fi-ink transition-transform duration-200 group-open:rotate-45 motion-reduce:transition-none" aria-hidden="true">+</span>
       </summary>
-      <p class="pb-5 max-w-fi-content text-body-sm leading-relaxed text-fi-muted">{item.answer}</p>
+      <p class="pb-5 max-w-fi-content text-body-sm leading-relaxed text-fi-muted">
+        {item.answer}
+        {item.link && (
+          <>
+            {' '}
+            <a
+              href={item.link.href}
+              class="font-semibold text-fi-link underline decoration-fi-link/40 hover:decoration-fi-link focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fi-link rounded-sm"
+            >
+              {item.link.label}
+            </a>
+          </>
+        )}
+      </p>
     </details>
   ))}
 </div>
