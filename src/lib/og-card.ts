@@ -4,10 +4,6 @@
  * One card design for reports and static pages, so every shared link looks like
  * the same brand. JPEG, not WebP: social platforms do not reliably show WebP.
  * 1200×675 (16:9) meets the Google Discover minimum width.
- *
- * @example
- * // src/pages/og/pages/[page].jpg.ts
- * return renderOgCard({ eyebrow: 'Invest with support', title: '…', footerLeft: '…', footerRight: '…' });
  */
 
 import fs from 'node:fs';
@@ -19,22 +15,19 @@ import { ARN, TAGLINE } from './distributor';
 export const OG_WIDTH = 1200;
 export const OG_HEIGHT = 675;
 
-// Read from the project root: the build runs there, and bundling moves this
-// module, so an import.meta.url-relative path would break.
-const fontFile = (weight: 400 | 700) => fs.readFileSync(
-  path.resolve(`node_modules/@fontsource/inter/files/inter-latin-${weight}-normal.woff`),
-);
-const regularFont = fontFile(400);
-const boldFont = fontFile(700);
+const fontFile = (relativePath: string) => fs.readFileSync(path.resolve(relativePath));
+const regularFont = fontFile('node_modules/@fontsource/inter/files/inter-latin-400-normal.woff');
+const boldFont = fontFile('node_modules/@fontsource/inter/files/inter-latin-700-normal.woff');
+const newsreaderBoldFont = fontFile('node_modules/@fontsource/newsreader/files/newsreader-latin-700-normal.woff');
 
-// Satori cannot read Tailwind classes, so the card repeats the fi-* token values.
+// Satori cannot read Tailwind classes, so the card matches the locked fi-* tokens.
 const colors = {
-  background: '#101c2b',
-  ink: '#f8fafc',
-  gold: '#e8b84a',
-  eyebrow: '#9caec3',
-  rule: '#32445c',
-  footer: '#b7c3d1',
+  background: '#020617', // fi-dark
+  ink: '#F8FAFC',        // fi-ink-inv
+  gold: '#FBBF24',       // fi-gold
+  eyebrow: '#94A3B8',    // fi-subtle
+  rule: '#334155',       // fi-border-dark
+  footer: '#CBD5E1',     // fi-muted-inv
 };
 
 export interface OgCardInput {
@@ -43,6 +36,8 @@ export interface OgCardInput {
   title: string;
   footerLeft: string;
   footerRight: string;
+  /** Report cards use Newsreader serif to match the article hero. */
+  titleFont?: 'sans' | 'serif';
 }
 
 const box = (style: Record<string, unknown>, children: unknown) => ({
@@ -51,7 +46,13 @@ const box = (style: Record<string, unknown>, children: unknown) => ({
 });
 
 /** Renders the card and returns it as a cacheable JPEG response for a static endpoint. */
-export const renderOgCard = async ({ eyebrow, title, footerLeft, footerRight }: OgCardInput): Promise<Response> => {
+export const renderOgCard = async ({
+  eyebrow,
+  title,
+  footerLeft,
+  footerRight,
+  titleFont = 'sans',
+}: OgCardInput): Promise<Response> => {
   const card = box({
     flexDirection: 'column',
     justifyContent: 'space-between',
@@ -72,7 +73,12 @@ export const renderOgCard = async ({ eyebrow, title, footerLeft, footerRight }: 
         textTransform: 'uppercase',
         marginBottom: '24px',
       }, eyebrow),
-      box({ fontSize: '58px', lineHeight: 1.12, fontWeight: 700 }, title),
+      box({
+        fontFamily: titleFont === 'serif' ? 'Newsreader' : 'Inter',
+        fontSize: '56px',
+        lineHeight: 1.14,
+        fontWeight: 700,
+      }, title),
     ]),
     box({
       justifyContent: 'space-between',
@@ -80,7 +86,7 @@ export const renderOgCard = async ({ eyebrow, title, footerLeft, footerRight }: 
       borderTop: `2px solid ${colors.rule}`,
       paddingTop: '24px',
       color: colors.footer,
-      fontSize: '24px',
+      fontSize: '22px',
     }, [box({}, footerLeft), box({}, footerRight)]),
   ]);
 
@@ -90,6 +96,7 @@ export const renderOgCard = async ({ eyebrow, title, footerLeft, footerRight }: 
     fonts: [
       { name: 'Inter', data: regularFont, weight: 400, style: 'normal' },
       { name: 'Inter', data: boldFont, weight: 700, style: 'normal' },
+      { name: 'Newsreader', data: newsreaderBoldFont, weight: 700, style: 'normal' },
     ],
   });
   const jpg = await sharp(Buffer.from(svg)).jpeg({ quality: 90 }).toBuffer();
@@ -112,8 +119,8 @@ export const OG_PAGES = {
   invest: { eyebrow: 'Invest with support', title: 'We do the investigation. You make the call.' },
   review: { eyebrow: 'Mutual fund portfolio review', title: 'Do your funds still make sense together?' },
   sif: { eyebrow: 'Specialized Investment Funds (SIF)', title: 'Is a SIF right for your portfolio?' },
-  reports: { eyebrow: 'Guides and investigations', title: 'Mutual fund guides and investigations' },
-  subscribe: { eyebrow: 'Newsletter', title: 'New guides and investigations, by email' },
+  reports: { eyebrow: 'Guides & Case Studies', title: 'Mutual fund guides and case studies' },
+  subscribe: { eyebrow: 'Newsletter', title: 'New guides and case studies, by email' },
 } as const satisfies Record<string, { eyebrow: string; title: string }>;
 
 export type OgPageId = keyof typeof OG_PAGES;
