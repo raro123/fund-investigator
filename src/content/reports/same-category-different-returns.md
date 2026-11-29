@@ -142,4 +142,6 @@ It depends on what they hold and how they move together. In a review, we check t
 
 **Sources.** Fund Investigator analysis of AMFI daily NAVs, AMFI TER disclosures and Nifty total return indices. Data as of 19 October 2026.
 
+Want the full category-level data behind these charts? Email [contact@fundinvestigator.com](mailto:contact@fundinvestigator.com).
+
 **Limits.** These are past results for categories. We do not rank or name any fund. They do not predict future returns.
