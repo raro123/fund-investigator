@@ -2,7 +2,7 @@
 title: "Mutual fund distributor or SEBI-registered investment adviser: what is the difference?"
 description: "Compare mutual fund distributor commissions vs SEBI RIA fees, regular vs direct plan costs, when each role fits, and how to check any ARN or INA."
 seo:
-  title: "Mutual Fund Distributor vs SEBI RIA: Fees & Roles"
+  title: "Mutual Fund Distributor vs SEBI RIA"
 date: "2026-11-29"
 readTime: "9 min read"
 category: "Investing"
