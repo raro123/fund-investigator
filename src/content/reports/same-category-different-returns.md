@@ -16,7 +16,7 @@ serviceInvite:
   line: "In a portfolio review, we check every fund you hold against its category and its stated benchmark index, and we look at the whole mix before any single fund."
   whatsappText: "Hi Ishpreet, I read your piece on same-category fund returns and want to check my mutual funds."
   serviceLink:
-    label: "See how a portfolio review works"
+    label: "How a portfolio review works"
     href: "/invest/portfolio-review/"
   campaign: "c01"
 faq:

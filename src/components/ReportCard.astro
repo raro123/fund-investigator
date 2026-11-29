@@ -3,9 +3,9 @@
  * ReportCard Component
  *
  * Editorial card for guides, case studies, and analysis, styled like a filed
- * record without saying so: the subject category sits on a folder tab on the
- * card's top edge, paired with a quiet format label on the right, then title,
- * description, a dashed rule, and a compact typed record in mono.
+ * record without saying so: `FORMAT / CATEGORY` sits on a folder tab on the
+ * card's top edge, followed by the title, description, a dashed rule, and a
+ * single compact mono line (date + read time).
  *
  * @example
  * <ReportCard report={report} href={`/reports/${report.slug}/`} />
@@ -35,7 +35,6 @@ interface Props {
       format?: ReportFormat;
       date: string;
       updated?: string;
-      dataAsOf?: string;
       readTime?: string;
     };
   };
@@ -77,22 +76,11 @@ const {
   format = 'guide',
   date,
   updated,
-  dataAsOf,
   readTime,
 } = report.data;
 
 const resolvedReadTime = computeReadTime(report.body ?? '', readTime);
-
-const record = [
-  {
-    label: updated ? 'Updated' : 'Published',
-    parts: [formatDate(updated ?? date, 'short'), resolvedReadTime],
-  },
-  dataAsOf && {
-    label: 'Data as of',
-    parts: [formatDate(dataAsOf, 'month')],
-  },
-].filter((row): row is { label: string; parts: string[] } => Boolean(row));
+const tabLabel = `${reportFormatLabel(format)} / ${reportCategoryLabel(category)}`;
 
 // Same name as the article H1 (ArticleLayout.astro), so the title moves into
 // place on navigation.
@@ -101,11 +89,7 @@ const titleTransition = report.slug ? `view-transition-name: report-${report.slu
 
 <a href={href} class="block h-full group">
   <div class="h-full flex flex-col transition-transform duration-200 group-hover:-translate-y-1">
-    <!-- Category on the folder tab; format label aligned on the right. -->
-    <div class="flex items-end justify-between gap-3">
-      <FolderTab surface={surface} class="group-hover:border-fi-subtle">{reportCategoryLabel(category)}</FolderTab>
-      <span class:list={[styles.meta, 'pb-1.5 font-mono text-caption uppercase']}>{reportFormatLabel(format)}</span>
-    </div>
+    <FolderTab surface={surface} class="group-hover:border-fi-subtle">{tabLabel}</FolderTab>
 
     <article class:list={[styles.card, 'flex-1 flex flex-col border rounded-lg rounded-tl-none p-6 transition-all duration-200']}>
       <h2
@@ -122,19 +106,18 @@ const titleTransition = report.slug ? `view-transition-name: report-${report.slu
       <p class:list={[styles.description, 'text-body-sm leading-relaxed mt-3']}>{description}</p>
 
       <div class="mt-auto pt-5">
-        <dl class:list={[styles.rule, 'pt-4 border-t border-dashed space-y-2']}>
-          {record.map((row) => (
-            <div class="grid gap-x-3 gap-y-0.5 sm:grid-cols-fi-record font-mono text-body-sm leading-snug">
-              <dt class:list={[styles.meta, 'text-caption uppercase pt-0.5']}>{row.label}</dt>
-              <dd class:list={[styles.value, 'tabular-nums']}>
-                {row.parts.map((part, i) => <>{i > 0 && ' · '}<span class="whitespace-nowrap">{part}</span></>)}
-              </dd>
-            </div>
-          ))}
-        </dl>
+        <p class:list={[styles.rule, styles.meta, 'pt-4 border-t border-dashed font-mono text-body-sm leading-snug tabular-nums']}>
+          {updated ? (
+            <span class="whitespace-nowrap">Updated <span class={styles.value}>{formatDate(updated, 'short')}</span></span>
+          ) : (
+            <span class:list={[styles.value, 'whitespace-nowrap']}>{formatDate(date, 'short')}</span>
+          )}
+          {' · '}
+          <span class:list={[styles.value, 'whitespace-nowrap']}>{resolvedReadTime}</span>
+        </p>
       </div>
 
-      <span class:list={[styles.cta, 'mt-5 text-caption font-semibold inline-block transition-transform duration-200 group-hover:translate-x-2']}>{reportFormatCta(format)}</span>
+      <span class:list={[styles.cta, 'mt-4 text-body-sm font-semibold inline-block transition-transform duration-200 group-hover:translate-x-2']}>{reportFormatCta(format)}</span>
     </article>
   </div>
 </a>

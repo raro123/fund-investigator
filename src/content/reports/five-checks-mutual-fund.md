@@ -16,7 +16,7 @@ serviceInvite:
   line: "In a portfolio review, we ask these five questions of every fund you hold and show you the evidence before you decide anything."
   whatsappText: "Hi Ishpreet, I read your five checks guide and would like to review my mutual funds."
   serviceLink:
-    label: "See how a portfolio review works"
+    label: "How a portfolio review works"
     href: "/invest/portfolio-review/"
 ---
 
